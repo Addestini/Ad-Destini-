@@ -1122,11 +1122,15 @@ const SHOW_LIMIT = 4;
    5 and up go on the "View all" page. Images (.jpg / .png) also work.
    A gap of up to 2 missing numbers is fine; the page stops after 3 in a row.
    ===================================================================== */
+// File endings the page accepts. Also covers names like story-1.mp4.mp4 (Windows hides the first .mp4)
+// and capital letters like story-1.MP4.
+const VIDEO_ONLY = ['mp4','mp4.mp4','MP4','MP4.MP4','mov','MOV','mov.mov'];
+const VIDEO_OR_IMAGE = [...VIDEO_ONLY,'jpg','jpg.jpg','JPG','jpeg','jpeg.jpeg','png','png.png','PNG','webp'];
 const AUTO = {
-  screenshots:{folder:'Text Feedback', name:'story-',     ext:['mp4','jpg','jpeg','png','webp']},
-  videos:     {folder:'Video Feedback',   name:'video-',     ext:['mp4']},
-  audio:      {folder:'Audio Feedback',    name:'recording-', ext:['mp4']},
-  results:    {folder:'Campaign Results',  name:'result-',    ext:['mp4','jpg','jpeg','png','webp']},
+  screenshots:{folder:'Text Feedback', name:'story-',     ext:VIDEO_OR_IMAGE},
+  videos:     {folder:'Video Feedback',   name:'video-',     ext:VIDEO_ONLY},
+  audio:      {folder:'Audio Feedback',    name:'recording-', ext:VIDEO_ONLY},
+  results:    {folder:'Campaign Results',  name:'result-',    ext:VIDEO_OR_IMAGE},
 };
 const MAX_FILES = 60;
 
@@ -1208,7 +1212,7 @@ async function findNumbered(cfg){
   for(let n=1;n<=MAX_FILES&&miss<3;n+=6){
     const batch=await Promise.all(Array.from({length:6},(_,k)=>n+k).filter(x=>x<=MAX_FILES).map(async num=>{
       for(const ext of cfg.ext){const url=encodeURI(`${cfg.folder}/${cfg.name}${num}.${ext}`);
-        if(await fileExists(url,ext!=='mp4'))return {num,url};}
+        if(await fileExists(url,!/mp4|mov/i.test(ext)))return {num,url};}
       return {num,url:null};}));
     for(const b of batch){if(b.url){found.push(b);miss=0;}else if(++miss>=3)break;}
   }
