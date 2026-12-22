@@ -1136,10 +1136,7 @@ const MAX_FILES = 60;
 
 // Optional: your videos already on YouTube (shown BEFORE the folder videos). Remove lines you don't want.
 const YOUTUBE_VIDEOS = [
-  {id:'5Ya3mw3PHhc', caption:'Client result'},
-  {id:'_fDck7uSnfE', caption:'Client result'},
-  {id:'OnAnpbQOaEg', caption:'Client result'},
-  {id:'3nM5N9FhoIQ', caption:'Client result'},
+  // {id:'5Ya3mw3PHhc', caption:'Client result'},   ← example: remove the // to show a YouTube video
 ];
 
 // Optional: names shown on video / audio cards, by file number. Leave empty for a general label.
@@ -1208,12 +1205,20 @@ function fileExists(url,isImg){
   });
 }
 async function findNumbered(cfg){
-  const found=[];let miss=0;
-  for(let n=1;n<=MAX_FILES&&miss<3;n+=6){
-    const batch=await Promise.all(Array.from({length:6},(_,k)=>n+k).filter(x=>x<=MAX_FILES).map(async num=>{
-      for(const ext of cfg.ext){const url=encodeURI(`${cfg.folder}/${cfg.name}${num}.${ext}`);
-        if(await fileExists(url,!/mp4|mov/i.test(ext)))return {num,url};}
-      return {num,url:null};}));
+  // fast scan: all endings for a number are checked at the same time, 10 numbers at a time,
+  // and the ending that worked last is tried first next time
+  const found=[];let miss=0,pref=null;
+  const probe=async num=>{
+    if(pref){const u=encodeURI(`${cfg.folder}/${cfg.name}${num}.${pref}`);if(await fileExists(u,!/mp4|mov/i.test(pref)))return {num,url:u};}
+    const hits=await Promise.all(cfg.ext.filter(x=>x!==pref).map(async ext=>{const u=encodeURI(`${cfg.folder}/${cfg.name}${num}.${ext}`);return (await fileExists(u,!/mp4|mov/i.test(ext)))?{ext,u}:null;}));
+    const hit=hits.find(Boolean);if(hit){pref=hit.ext;return {num,url:hit.u};}
+    return {num,url:null};
+  };
+  for(let n=1;n<=MAX_FILES&&miss<3;n+=10){
+    const nums=Array.from({length:10},(_,k)=>n+k).filter(x=>x<=MAX_FILES);
+    const batch=pref?await Promise.all(nums.map(probe)):[];
+    if(!pref){for(const num of nums){const r=await probe(num);batch.push(r);if(r.url)break;if(batch.filter(b=>!b.url).length>=3)break;}
+      if(pref&&batch.length<nums.length)batch.push(...await Promise.all(nums.slice(batch.length).map(probe)));}
     for(const b of batch){if(b.url){found.push(b);miss=0;}else if(++miss>=3)break;}
   }
   return found;
@@ -1591,7 +1596,7 @@ $$('.counter').forEach(c=>cio.observe(c));
 
 route();
 };
-Promise.race([scanFolders(),new Promise(r=>setTimeout(r,6000))]).catch(()=>{}).then(startPage);
+Promise.race([scanFolders(),new Promise(r=>setTimeout(r,9000))]).catch(()=>{}).then(startPage);
 </script>
 </body>
 </html>
