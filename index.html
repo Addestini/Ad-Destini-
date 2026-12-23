@@ -511,6 +511,45 @@ footer{border-top:1px solid var(--line);padding:40px 0 0;background:#080808}
 #vv .vv-ct{position:absolute;z-index:2;top:calc(28px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:.8rem;font-weight:600;color:#fff;background:rgba(30,30,32,.55);padding:5px 12px;border-radius:99px}
 @media(min-width:861px){#vv .vv-pv{left:28px}#vv .vv-nx{right:28px}#vv .vv-btn{width:56px;height:56px}#vv .vv-pv,#vv .vv-nx{margin-top:-28px}}
 
+/* hero review chips: moving light border, floating cards, pinging icon, arrow button */
+.proof-chips .hc{position:relative;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 12px;border-radius:16px;border:none;background:#121214;text-align:left;isolation:isolate;animation:hcFloat 4s ease-in-out infinite;transition:transform .25s,background .25s}
+.proof-chips .hc::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--ang,0deg),rgba(255,196,0,.15) 0 55%,var(--or) 72%,#FFF3C4 80%,var(--or) 88%,rgba(255,196,0,.15) 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:angSpin 3.2s linear infinite;pointer-events:none;z-index:-1}
+.proof-chips .hc:nth-child(2){animation-delay:-1s}.proof-chips .hc:nth-child(2)::before{animation-delay:-.8s}
+.proof-chips .hc:nth-child(3){animation-delay:-2s}.proof-chips .hc:nth-child(3)::before{animation-delay:-1.6s}
+.proof-chips .hc:nth-child(4){animation-delay:-3s}.proof-chips .hc:nth-child(4)::before{animation-delay:-2.4s}
+@keyframes hcFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.proof-chips .hc:hover{background:#18181b;animation-play-state:paused;transform:translateY(-4px)}
+.hc-ico{position:relative;flex-shrink:0;width:38px;height:38px;border-radius:12px;background:rgba(255,196,0,.12);display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+.hc-ico::after{content:'';position:absolute;inset:0;border-radius:inherit;border:1.5px solid var(--or);animation:hcPing 2.4s ease-out infinite;opacity:0}
+.proof-chips .hc:nth-child(2) .hc-ico::after{animation-delay:.6s}.proof-chips .hc:nth-child(3) .hc-ico::after{animation-delay:1.2s}.proof-chips .hc:nth-child(4) .hc-ico::after{animation-delay:1.8s}
+@keyframes hcPing{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.55)}}
+.hc-txt{display:flex;flex-direction:column;line-height:1.2;min-width:0;flex:1}
+.hc-txt b{font-size:.9rem;font-weight:700;color:#fff}
+.hc-txt small{font-size:.74rem;color:var(--or2);font-weight:600;margin-top:3px}
+.hc-go{flex-shrink:0;width:28px;height:28px;border-radius:50%;background:var(--or);color:#111;font-weight:800;font-size:.85rem;display:flex;align-items:center;justify-content:center;animation:nudgeR 1.4s ease-in-out infinite;box-shadow:0 4px 14px rgba(255,196,0,.4)}
+@keyframes nudgeR{50%{transform:translateX(3px)}}
+@media(max-width:560px){.proof-chips .hc{gap:9px;padding:10px}.hc-ico{width:32px;height:32px;font-size:.95rem;border-radius:10px}.hc-txt b{font-size:.8rem}.hc-txt small{font-size:.68rem}.hc-go{width:24px;height:24px;font-size:.75rem}}
+@media(prefers-reduced-motion:reduce){.proof-chips .hc,.proof-chips .hc::before,.hc-ico::after,.hc-go{animation:none}}
+/* proof wall cards: "Open Now" button with a light sweep, soft glow and moving arrow */
+.hub-card .go{display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:10px;white-space:nowrap}
+.hub-card .tap{font-size:.74rem;padding:6px 6px 6px 12px;gap:7px}.hub-card .tap i{width:18px;height:18px}
+@media(max-width:1199px){.hub{grid-template-columns:1fr 1fr}}
+@media(min-width:1200px){.hub-card{padding:28px 22px}}
+@media(max-width:560px){.hub{grid-template-columns:1fr!important;gap:12px}.hub-card{padding:22px 20px;gap:8px}.hub-ico{width:44px;height:44px;font-size:1.2rem}}
+.hub-card .tap{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:8px;font-size:.78rem;font-weight:800;letter-spacing:.02em;white-space:nowrap;line-height:1;color:#111;background:linear-gradient(135deg,var(--or),#FFE066);padding:7px 8px 7px 14px;border-radius:99px;animation:openGlow 2.2s ease-in-out infinite}
+.hub-card .tap::before{content:'';position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);animation:openShine 2.2s ease-in-out infinite}
+.hub-card .tap i{font-style:normal;width:20px;height:20px;border-radius:50%;background:#111;color:var(--or);display:inline-flex;align-items:center;justify-content:center;font-size:.72rem;animation:openArrow 1.1s ease-in-out infinite}
+@keyframes openGlow{0%,100%{box-shadow:0 0 0 0 rgba(255,196,0,.55),0 6px 18px rgba(255,196,0,.25)}60%{box-shadow:0 0 0 9px rgba(255,196,0,0),0 6px 18px rgba(255,196,0,.45)}}
+@keyframes openShine{0%,45%{left:-70%}100%{left:140%}}
+@keyframes openArrow{50%{transform:translateX(3px)}}
+.hub-card:nth-child(2) .tap,.hub-card:nth-child(2) .tap::before{animation-delay:.55s}
+.hub-card:nth-child(3) .tap,.hub-card:nth-child(3) .tap::before{animation-delay:1.1s}
+.hub-card:nth-child(4) .tap,.hub-card:nth-child(4) .tap::before{animation-delay:1.65s}
+.hub-card:hover .tap{transform:scale(1.05)}
+@media(prefers-reduced-motion:reduce){.hub-card .tap,.hub-card .tap::before,.hub-card .tap i{animation:none}}
+/* story cards: only the sound button turns sound on, the rest of the card opens full screen */
+.story .st-snd{pointer-events:auto;cursor:pointer}
+
 /* modal */
 .modal{position:fixed;inset:0;z-index:1100;background:rgba(0,0,0,.78);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .3s}
 .modal.open{opacity:1;pointer-events:all}
@@ -1116,7 +1155,7 @@ main,footer,#allPage{position:relative;z-index:2}
 </div>
 
 <!-- full-screen video viewer -->
-<div id="vv" role="dialog" aria-label="Video feedback" aria-hidden="true">
+<div id="vv" role="dialog" aria-label="Feedback" aria-hidden="true">
   <button class="vv-btn vv-x" aria-label="Close">✕</button>
   <span class="vv-ct" id="vvCt"></span>
   <button class="vv-btn vv-pv" aria-label="Previous video">‹</button>
@@ -1290,7 +1329,7 @@ const PLAY='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>', PAUSE='<s
 const fmt=t=>isFinite(t)?Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'):'0:00';
 
 const srcOf=x=>typeof x==='string'?x:x.src;
-const storyVid=(src,label)=>`<div class="story" data-story>
+const storyVid=(src,label,key,i)=>`<div class="story" data-story data-vk="${key}" data-vi="${i}">
         <video muted loop playsinline preload="metadata" src="${esc(srcOf(src))}#t=0.1"></video>
         <div class="st-ph">💬<br>Add ${esc(decodeURI(srcOf(src)))}</div>
         <div class="st-bar"><i></i></div>
@@ -1299,7 +1338,7 @@ const isVid=x=>/\.(mp4|webm|mov)(\?|#|$)/i.test(srcOf(x));
 const musicOf=x=>(typeof x==='object'&&x.music)||TEXT_MUSIC;
 const TYPES={
   screenshots:{data:SCREENSHOTS,grid:'shot-grid',word:'chats',ico:'💬',name:'Text Feedback',label:'Text Feedback',title:'Every <em>Text Feedback</em>',sub:'Real WhatsApp feedback from our clients, shared like a story. Tap any one to play it.',hubSub:'Unedited WhatsApp chats from clients',
-    html:(src,i,arr)=>isVid(src)?`<div class="story" data-story>
+    html:(src,i,arr)=>isVid(src)?`<div class="story" data-story data-vk="screenshots" data-vi="${i}">
         <video muted loop playsinline preload="metadata" src="${esc(srcOf(src))}#t=0.1"></video>
         <div class="st-ph">💬<br>Add ${esc(decodeURI(srcOf(src)))}</div>
         <div class="st-bar"><i></i></div>
@@ -1312,21 +1351,21 @@ const TYPES={
       :`<div class="shot" data-lb="screenshots:${(arr||SCREENSHOTS).slice(0,i).filter(x=>!isVid(x)).length}"><img src="${esc(srcOf(src))}" alt="Client screenshot review ${i+1}" loading="lazy" onerror="this.outerHTML='<div class=ph>🖼️<br>Add ${esc(decodeURI(srcOf(src)))}</div>'"><span class="zoom">🔍</span></div>`},
   videos:{data:VIDEOS,grid:'vid-grid',word:'videos',ico:'🎥',name:'Video Feedback',label:'Video Feedback',title:'Every <em>Video Feedback</em>',sub:'Real affiliates on camera, talking about their results.',hubSub:'Affiliates talking on camera',
     html:(v,i)=>v.id?`<div class="vid"><div class="yt" data-yt="${esc(v.id)}"></div><div class="cap">▶ ${esc(v.caption)}</div></div>`
-      :v.src?`<div class="vtile" data-vfile="${esc(v.src)}" data-vv="${i}" style="cursor:pointer">
+      :v.src?`<div class="vtile" data-vfile="${esc(v.src)}" data-vv="${i}" data-vk="videos" style="cursor:pointer">
       <video preload="metadata" playsinline src="${esc(v.src)}#t=0.1"></video>
       <div class="vt-ov">
         <button class="a-play" aria-label="Play">${PLAY}</button>
         <div class="vt-bot"><span>Tap to watch</span></div></div></div>`
       :`<div class="vid"><div class="ph">🎥<br>${esc(v.caption)}<br>Add a video</div></div>`},
   audio:{data:AUDIO,grid:'vid-grid',word:'voice notes',ico:'🎙️',name:'Audio Feedback',label:'Audio Feedback',title:'Every <em>Audio Feedback</em>',sub:'Screen recordings of the voice notes clients sent us after their results came in.',hubSub:'Real voice notes from clients',
-    html:a=>a.yt?`<div class="vid"><div class="yt" data-yt="${esc(a.yt)}"></div><div class="cap">🎙️ ${esc(a.name)} · ${esc(a.platform)}</div></div>`
-      :`<div class="vtile" data-vfile="${esc(a.src)}">
+    html:(a,i)=>a.yt?`<div class="vid"><div class="yt" data-yt="${esc(a.yt)}"></div><div class="cap">🎙️ ${esc(a.name)} · ${esc(a.platform)}</div></div>`
+      :`<div class="vtile" data-vfile="${esc(a.src)}" data-vv="${i}" data-vk="audio" style="cursor:pointer">
       <video preload="metadata" playsinline src="${esc(a.src)}#t=0.1"></video>
       <div class="vt-ov">
         <button class="a-play" aria-label="Play">${PLAY}</button>
         <div class="vt-bot"><span>${esc(a.platform==='Affiliate'?'Tap to listen':a.platform+' affiliate')}</span></div></div></div>`},
   results:{data:RESULTS,grid:'shot-grid',word:'results',ico:'📊',name:'Campaign Results',label:'Campaign Results',title:'Every <em>Campaign Result</em>',sub:'Lead and Ads Manager results from campaigns we ran, shared like a story. Tap any one for sound.',hubSub:'Ads Manager & lead screenshots',
-    html:(src,i,arr)=>isVid(src)?storyVid(src,'Campaign result'):`<div class="shot" data-lb="results:${(arr||RESULTS).slice(0,i).filter(x=>!isVid(x)).length}"><img src="${esc(srcOf(src))}" alt="Campaign result ${i+1}" loading="lazy" onerror="this.outerHTML='<div class=ph>📊<br>Add ${esc(decodeURI(srcOf(src)))}</div>'"><span class="zoom">🔍</span></div>`}
+    html:(src,i,arr)=>isVid(src)?storyVid(src,'Campaign result','results',i):`<div class="shot" data-lb="results:${(arr||RESULTS).slice(0,i).filter(x=>!isVid(x)).length}"><img src="${esc(srcOf(src))}" alt="Campaign result ${i+1}" loading="lazy" onerror="this.outerHTML='<div class=ph>📊<br>Add ${esc(decodeURI(srcOf(src)))}</div>'"><span class="zoom">🔍</span></div>`}
 };
 
 /* ---- story videos (text feedback): play muted in view, tap for sound ---- */
@@ -1339,10 +1378,11 @@ function initStory(card){const v=card.querySelector('video'),bar=card.querySelec
   v.addEventListener('loadeddata',()=>card.classList.add('ready'));
   v.addEventListener('error',()=>card.classList.add('missing'));
   v.addEventListener('timeupdate',()=>{bar.style.width=(v.duration?v.currentTime/v.duration*100:0)+'%';});
-  card.addEventListener('click',()=>{const on=v.muted;
+  card.querySelector('.st-snd').addEventListener('click',e=>{e.stopPropagation();const on=v.muted;
     $$('[data-story].sound').forEach(c=>{if(c!==card)setStorySound(c,false);});
     if(currentStop){currentStop();currentStop=null;}
     setStorySound(card,on);if(on){v.currentTime=0;v.play().catch(()=>{});}});
+  card.addEventListener('click',()=>{if(card.dataset.vk)vvOpen(card.dataset.vk,+card.dataset.vi);});
   storyIO.observe(card);}
 
 /* ---- screenshot stories: image + music, plays for STORY_SECONDS on tap ---- */
@@ -1362,14 +1402,16 @@ function initImgStory(card){
 }
 
 /* ---- full-screen video viewer: close button, prev/next arrows, swipe, no download ---- */
-const vv=$('#vv'),vvVid=$('#vvVid');let vvI=0,vvOpenNow=false;
-const vvList=()=>VIDEOS.map((x,i)=>x.src?i:-1).filter(i=>i>=0);
+const vv=$('#vv'),vvVid=$('#vvVid');let vvI=0,vvOpenNow=false,vvKey='videos';
+const vvData=()=>TYPES[vvKey].data;
+const vvList=()=>vvData().map((x,i)=>x&&srcOf(x)&&isVid(x)?i:-1).filter(i=>i>=0);
 function vvShow(i){const L=vvList();if(!L.length)return;let k=L.indexOf(i);if(k<0)k=0;vvI=L[k];
-  vvVid.src=VIDEOS[vvI].src;vvVid.currentTime=0;vvVid.play().catch(()=>{});
+  vvVid.src=srcOf(vvData()[vvI]);vvVid.currentTime=0;vvVid.play().catch(()=>{});
   $('#vvCt').textContent=`${k+1} / ${L.length}`;
   const one=L.length<2;$('#vv .vv-pv').hidden=one;$('#vv .vv-nx').hidden=one;}
 function vvStep(d){const L=vvList();const k=L.indexOf(vvI);vvShow(L[(k+d+L.length)%L.length]);}
-function vvOpen(i){stopAll();vvShow(i);vv.classList.add('open');vv.setAttribute('aria-hidden','false');vvOpenNow=true;
+function vvOpen(key,i){vvKey=TYPES[key]?key:'videos';stopAll();$$('[data-story].sound').forEach(c=>setStorySound(c,false));
+  vv.setAttribute('aria-label',TYPES[vvKey].name);vvShow(i);vv.classList.add('open');vv.setAttribute('aria-hidden','false');vvOpenNow=true;
   document.body.style.overflow='hidden';history.pushState({vv:1},'',location.href);}
 function vvClose(fromBack){if(!vvOpenNow)return;vvOpenNow=false;vvVid.pause();vvVid.removeAttribute('src');vvVid.load();
   vv.classList.remove('open');vv.setAttribute('aria-hidden','true');document.body.style.overflow='';
@@ -1395,7 +1437,7 @@ function initWidgets(root){
   $$('[data-vv]',root).forEach(card=>{
     const v=card.querySelector('video');
     v.addEventListener('error',()=>card.classList.add('missing'));
-    card.onclick=()=>vvOpen(+card.dataset.vv);
+    card.onclick=()=>vvOpen(card.dataset.vk||'videos',+card.dataset.vv);
   });
   $$('[data-vfile]:not([data-vv])',root).forEach(card=>{
     const v=card.querySelector('video'),btn=card.querySelector('.a-play');
@@ -1425,8 +1467,8 @@ Object.keys(TYPES).forEach(k=>{$(`[data-preview="${k}"]`).innerHTML='<div class=
 
 /* ---- hub + hero chips ---- */
 const SECTION={screenshots:'#screenshots',videos:'#videos',audio:'#audio',results:'#results'};
-$('#hub').innerHTML=Object.entries(TYPES).map(([k,t],n)=>`<a href="${SECTION[k]}" class="hub-card reveal d${n+1}"><div class="hub-ico">${t.ico}</div><h3>${t.name}</h3><p>${t.hubSub}</p><span class="go"><span data-count="${k}">…</span> ${t.word} →</span></a>`).join('');
-$('#heroChips').innerHTML=Object.entries(TYPES).map(([k,t])=>`<a href="${SECTION[k]}" class="chip">${t.ico} ${t.name} <span class="n" data-count="${k}">…</span></a>`).join('');
+$('#hub').innerHTML=Object.entries(TYPES).map(([k,t],n)=>`<a href="${SECTION[k]}" class="hub-card reveal d${n+1}"><div class="hub-ico">${t.ico}</div><h3>${t.name}</h3><p>${t.hubSub}</p><span class="go"><span><span data-count="${k}">…</span> ${t.word}</span><span class="tap">Open Now<i>→</i></span></span></a>`).join('');
+$('#heroChips').innerHTML=Object.entries(TYPES).map(([k,t])=>`<a href="${SECTION[k]}" class="chip hc"><span class="hc-ico">${t.ico}</span><span class="hc-txt"><b>${t.name}</b><small><span data-count="${k}">…</span> ${t.word}</small></span><span class="hc-go">→</span></a>`).join('');
 $$('.hub-card').forEach(c=>c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px');}));
 
 /* ---- marquee, faq, form select ---- */
