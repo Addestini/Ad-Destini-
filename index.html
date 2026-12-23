@@ -85,7 +85,8 @@ section{padding:84px 0;position:relative}
 nav{position:fixed;top:0;left:0;right:0;z-index:999;padding:16px clamp(18px,5vw,48px);display:flex;align-items:center;justify-content:space-between;transition:all .3s;border-bottom:1px solid transparent}
 nav.scrolled{background:rgba(6,6,6,.88);backdrop-filter:blur(20px);border-bottom-color:var(--line)}
 .logo{font-family:var(--display);font-weight:800;font-size:1.25rem;color:var(--white);display:inline-flex;align-items:center;gap:9px;letter-spacing:-.02em}
-.logo img{height:26px;width:auto}
+.logo .lg{position:relative;width:30px;height:28px;overflow:hidden;flex-shrink:0}
+.logo .lg img{position:absolute;height:144.4px;width:auto;max-width:none;left:-38.2px;top:-50.4px}
 .logo .dot{color:var(--or)}
 .nav-links{display:flex;gap:30px;list-style:none}
 .nav-links a{color:var(--muted);font-size:.86rem;font-weight:500;transition:color .2s;position:relative}
@@ -355,7 +356,10 @@ nav.scrolled{background:rgba(6,6,6,.88);backdrop-filter:blur(20px);border-bottom
 .vt-ov{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;padding:14px;background:linear-gradient(rgba(0,0,0,.35),transparent 30%,transparent 60%,rgba(0,0,0,.85));transition:opacity .3s}
 .vt-ov .a-play{align-self:center;width:64px;height:64px;box-shadow:0 10px 30px rgba(255,196,0,.4);animation:playPulse 2s infinite}
 .vt-ov .a-play svg{width:22px;height:22px}
-.vt-bot b{display:block;font-size:.9rem;color:#fff}
+.vt-ov{justify-content:center}
+.vt-bot{position:absolute;left:14px;right:14px;bottom:14px;text-align:center}
+.skel{aspect-ratio:9/16;border-radius:18px;border:1px solid var(--line);background:linear-gradient(100deg,#111113 30%,#1c1c1f 50%,#111113 70%);background-size:200% 100%;animation:skel 1.3s linear infinite}
+@keyframes skel{to{background-position:-200% 0}}
 .vt-bot span{font-size:.74rem;color:#bbb}
 .vtile.playing .vt-ov{opacity:0;pointer-events:none}
 .vtile:hover{border-color:rgba(255,196,0,.4)}
@@ -780,7 +784,7 @@ main,footer,#allPage{position:relative;z-index:2}
 
 <!-- NAV -->
 <nav id="nav">
-  <a href="#" class="logo" data-home><img src="images/logo.png" alt="" onerror="this.remove()"><span>Ad <span class="dot">Destini</span></span></a>
+  <a href="#" class="logo" data-home><span class="lg"><img src="images/logo.png" alt="" onerror="this.parentElement.remove()"></span><span>Ad <span class="dot">Destini</span></span></a>
   <ul class="nav-links">
     <li><a href="#proof-hub" data-home>Reviews</a></li>
     <li><a href="#about" data-home>About</a></li>
@@ -1192,7 +1196,26 @@ const FAQ = [
   ['Which affiliate platforms do you work with?','IDP, TruLearnix, Bizgurukul, LeadsArk, CareerFIXX, LeadsGuru, MillionaireTrack, MonetizeU, Gyankmao, Starteazy, RichIND, Forever, Vestige and more. If yours isn\'t listed, message us and we\'ll tell you if we can help.'],
 ];
 
+// Your GitHub repository. The page reads the file list from here in ONE quick request.
+const GITHUB_REPO = 'Addestini/Ad-Destini-';
+
 /* ===================== no need to edit below ===================== */
+let SCAN_DONE=false;
+async function listFromGitHub(){
+  if(!GITHUB_REPO||location.protocol!=='https:')return null;
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),4000);
+  try{const r=await fetch(`https://api.github.com/repos/${GITHUB_REPO}/git/trees/HEAD?recursive=1`,{signal:ctl.signal});
+    clearTimeout(t);if(!r.ok)return null;const j=await r.json();
+    if(!Array.isArray(j.tree)||j.truncated)return null;
+    return j.tree.filter(x=>x.type==='blob').map(x=>x.path);}catch(e){clearTimeout(t);return null;}
+}
+function pickFromList(paths,cfg){
+  const q=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const re=new RegExp('^'+q(cfg.folder)+'/'+q(cfg.name)+'(\\d+)\\.('+cfg.ext.map(q).join('|')+')$','i');
+  const seen={},out=[];
+  paths.forEach(p=>{const m=p.match(re);if(m&&!seen[m[1]]){seen[m[1]]=1;out.push({num:+m[1],url:encodeURI(p)});}});
+  return out.sort((a,b)=>a.num-b.num).slice(0,200);
+}
 /* ---- scan the folders: story-1, story-2 … until 3 numbers in a row are missing ---- */
 function fileExists(url,isImg){
   if(/^https?:/.test(location.protocol)){
@@ -1224,7 +1247,10 @@ async function findNumbered(cfg){
   return found;
 }
 async function scanFolders(){
-  let [s,v,a,r]=await Promise.all([findNumbered(AUTO.screenshots),findNumbered(AUTO.videos),findNumbered(AUTO.audio),findNumbered(AUTO.results)]);
+  const cfgs=[AUTO.screenshots,AUTO.videos,AUTO.audio,AUTO.results];
+  const paths=await listFromGitHub();
+  let [s,v,a,r]=paths?cfgs.map(c=>pickFromList(paths,c)):await Promise.all(cfgs.map(findNumbered));
+  if(SCAN_DONE)return;
   // folder still empty? keep the section and show 4 cards that say which file to add
   const fill=(arr,cfg)=>arr.length?arr:[1,2,3,4].map(num=>({num,url:encodeURI(`${cfg.folder}/${cfg.name}${num}.${cfg.ext[0]}`)}));
   s=fill(s,AUTO.screenshots);a=fill(a,AUTO.audio);r=fill(r,AUTO.results);
@@ -1246,7 +1272,6 @@ const storyVid=(src,label)=>`<div class="story" data-story>
         <video muted loop playsinline preload="metadata" src="${esc(srcOf(src))}#t=0.1"></video>
         <div class="st-ph">💬<br>Add ${esc(decodeURI(srcOf(src)))}</div>
         <div class="st-bar"><i></i></div>
-        <div class="st-top"><span class="st-av">AD</span><b>${label}</b><small>15s</small></div>
         <button class="st-snd" aria-label="Turn sound on"><span class="st-ico">🔇</span><span class="st-lbl">Tap for sound</span></button></div>`;
 const isVid=x=>/\.(mp4|webm|mov)(\?|#|$)/i.test(srcOf(x));
 const musicOf=x=>(typeof x==='object'&&x.music)||TEXT_MUSIC;
@@ -1256,12 +1281,10 @@ const TYPES={
         <video muted loop playsinline preload="metadata" src="${esc(srcOf(src))}#t=0.1"></video>
         <div class="st-ph">💬<br>Add ${esc(decodeURI(srcOf(src)))}</div>
         <div class="st-bar"><i></i></div>
-        <div class="st-top"><span class="st-av">AD</span><b>Client feedback</b><small>15s</small></div>
         <button class="st-snd" aria-label="Turn sound on"><span class="st-ico">🔇</span><span class="st-lbl">Tap for sound</span></button></div>`
       :musicOf(src)?`<div class="story st-img" data-imgstory="${esc(musicOf(src))}">
         <img src="${esc(srcOf(src))}" alt="Client feedback ${i+1}" loading="lazy" onerror="this.outerHTML='<div class=st-ph>💬<br>Add ${esc(decodeURI(srcOf(src)))}</div>'">
         <div class="st-bar"><i></i></div>
-        <div class="st-top"><span class="st-av">AD</span><b>Client feedback</b><small>${STORY_SECONDS}s</small></div>
         <button class="st-zoom" data-lb="screenshots:${(arr||SCREENSHOTS).slice(0,i).filter(x=>!isVid(x)).length}" aria-label="View full size">⤢</button>
         <button class="st-snd" aria-label="Play music"><span class="st-ico">🎵</span><span class="st-lbl">Tap to play</span></button></div>`
       :`<div class="shot" data-lb="screenshots:${(arr||SCREENSHOTS).slice(0,i).filter(x=>!isVid(x)).length}"><img src="${esc(srcOf(src))}" alt="Client screenshot review ${i+1}" loading="lazy" onerror="this.outerHTML='<div class=ph>🖼️<br>Add ${esc(decodeURI(srcOf(src)))}</div>'"><span class="zoom">🔍</span></div>`},
@@ -1269,17 +1292,17 @@ const TYPES={
     html:v=>v.id?`<div class="vid"><div class="yt" data-yt="${esc(v.id)}"></div><div class="cap">▶ ${esc(v.caption)}</div></div>`
       :v.src?`<div class="vtile" data-vfile="${esc(v.src)}">
       <video preload="metadata" playsinline src="${esc(v.src)}#t=0.1"></video>
-      <div class="vt-ov"><div class="at-top"><span class="at-tag">🎥 Video feedback</span></div>
+      <div class="vt-ov">
         <button class="a-play" aria-label="Play">${PLAY}</button>
-        <div class="vt-bot"><b>${esc(v.caption)}</b><span>Tap to watch</span></div></div></div>`
+        <div class="vt-bot"><span>Tap to watch</span></div></div></div>`
       :`<div class="vid"><div class="ph">🎥<br>${esc(v.caption)}<br>Add a video</div></div>`},
   audio:{data:AUDIO,grid:'vid-grid',word:'voice notes',ico:'🎙️',name:'Audio Feedback',label:'Audio Feedback',title:'Every <em>Audio Feedback</em>',sub:'Screen recordings of the voice notes clients sent us after their results came in.',hubSub:'Real voice notes from clients',
     html:a=>a.yt?`<div class="vid"><div class="yt" data-yt="${esc(a.yt)}"></div><div class="cap">🎙️ ${esc(a.name)} · ${esc(a.platform)}</div></div>`
       :`<div class="vtile" data-vfile="${esc(a.src)}">
       <video preload="metadata" playsinline src="${esc(a.src)}#t=0.1"></video>
-      <div class="vt-ov"><div class="at-top"><span class="at-tag">🎙️ Voice note</span></div>
+      <div class="vt-ov">
         <button class="a-play" aria-label="Play">${PLAY}</button>
-        <div class="vt-bot"><b>${esc(a.name)}</b><span>${esc(a.platform==='Affiliate'?'Tap to listen':a.platform+' affiliate')}</span></div></div></div>`},
+        <div class="vt-bot"><span>${esc(a.platform==='Affiliate'?'Tap to listen':a.platform+' affiliate')}</span></div></div></div>`},
   results:{data:RESULTS,grid:'shot-grid',word:'results',ico:'📊',name:'Campaign Results',label:'Campaign Results',title:'Every <em>Campaign Result</em>',sub:'Lead and Ads Manager results from campaigns we ran, shared like a story. Tap any one for sound.',hubSub:'Ads Manager & lead screenshots',
     html:(src,i,arr)=>isVid(src)?storyVid(src,'Campaign result'):`<div class="shot" data-lb="results:${(arr||RESULTS).slice(0,i).filter(x=>!isVid(x)).length}"><img src="${esc(srcOf(src))}" alt="Campaign result ${i+1}" loading="lazy" onerror="this.outerHTML='<div class=ph>📊<br>Add ${esc(decodeURI(srcOf(src)))}</div>'"><span class="zoom">🔍</span></div>`}
 };
@@ -1340,7 +1363,7 @@ function initWidgets(root){
 const stopAll=()=>{if(currentStop)currentStop();currentStop=null;};
 
 /* ---- home previews + view-all buttons ---- */
-Object.entries(TYPES).forEach(([key,t])=>{
+const renderPreviews=()=>Object.entries(TYPES).forEach(([key,t])=>{
   const box=$(`[data-preview="${key}"]`);
   box.innerHTML=t.data.slice(0,SHOW_LIMIT).map((x,i)=>t.html(x,i,t.data)).join('');
   $$(`[data-count="${key}"]`).forEach(e=>e.textContent=t.data.length);
@@ -1348,11 +1371,12 @@ Object.entries(TYPES).forEach(([key,t])=>{
   $(`[data-more="${key}"]`).innerHTML=`<a href="#all-${key}" class="btn-more">View all ${t.data.length} ${t.word}<span class="arr">→</span></a>`+(extra>0?`<span class="more-note">+${extra} more on the next page</span>`:'');
   initWidgets(box);
 });
+Object.keys(TYPES).forEach(k=>{$(`[data-preview="${k}"]`).innerHTML='<div class="skel"></div>'.repeat(SHOW_LIMIT);$$(`[data-count="${k}"]`).forEach(e=>e.textContent='…');});
 
 /* ---- hub + hero chips ---- */
 const SECTION={screenshots:'#screenshots',videos:'#videos',audio:'#audio',results:'#results'};
-$('#hub').innerHTML=Object.entries(TYPES).map(([k,t],n)=>`<a href="${SECTION[k]}" class="hub-card reveal d${n+1}"><div class="hub-ico">${t.ico}</div><h3>${t.name}</h3><p>${t.hubSub}</p><span class="go">${t.data.length} ${t.word} →</span></a>`).join('');
-$('#heroChips').innerHTML=Object.entries(TYPES).map(([k,t])=>`<a href="${SECTION[k]}" class="chip">${t.ico} ${t.name} <span class="n">${t.data.length}</span></a>`).join('');
+$('#hub').innerHTML=Object.entries(TYPES).map(([k,t],n)=>`<a href="${SECTION[k]}" class="hub-card reveal d${n+1}"><div class="hub-ico">${t.ico}</div><h3>${t.name}</h3><p>${t.hubSub}</p><span class="go"><span data-count="${k}">…</span> ${t.word} →</span></a>`).join('');
+$('#heroChips').innerHTML=Object.entries(TYPES).map(([k,t])=>`<a href="${SECTION[k]}" class="chip">${t.ico} ${t.name} <span class="n" data-count="${k}">…</span></a>`).join('');
 $$('.hub-card').forEach(c=>c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px');}));
 
 /* ---- marquee, faq, form select ---- */
@@ -1497,6 +1521,7 @@ const tio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.tar
 /* count pills bump */
 $$('.count-pill').forEach(p=>tio.observe(p));
 new MutationObserver(m=>m.forEach(r=>{if(r.target.classList.contains('count-pill')&&r.target.classList.contains('in')&&!r.target.classList.contains('bump'))r.target.classList.add('bump');})).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+let addTiltRef=null;
 if(!reduce&&finePointer){
   /* 3D tilt on screenshot, video, hub and audio cards */
   const addTilt=root=>$$('.shot,.vid,.vtile,.story,.hub-card,.fit-box',root).forEach(c=>{
@@ -1505,7 +1530,7 @@ if(!reduce&&finePointer){
       c.classList.add('tilting');c.style.transform=`perspective(900px) rotateY(${x*8}deg) rotateX(${-y*8}deg) translateY(-4px)`;});
     c.addEventListener('mouseleave',()=>{c.classList.remove('tilting');c.style.transform='';});
   });
-  addTilt(document);
+  addTilt(document);addTiltRef=addTilt;
   new MutationObserver(()=>addTilt($('#apGrid'))).observe($('#apGrid'),{childList:true});
   /* cursor spotlight */
   const spot=$('#spot');let sx=0,sy=0,tx=0,ty=0;
@@ -1594,9 +1619,17 @@ const cio=new IntersectionObserver(es=>es.forEach(e=>{
 }),{threshold:.5});
 $$('.counter').forEach(c=>cio.observe(c));
 
+window.__fillReviews=()=>{
+  renderPreviews();
+  $$('[data-preview]').forEach(g=>[...g.children].forEach((el,i)=>{el.classList.add('stagger');el.style.transitionDelay=(i*.09)+'s';sio.observe(el);}));
+  if(addTiltRef)addTiltRef(document);
+  if(!$('#allPage').hidden&&lastSection)renderAll(lastSection);
+  dispatchEvent(new Event('resize'));
+};
 route();
 };
-Promise.race([scanFolders(),new Promise(r=>setTimeout(r,9000))]).catch(()=>{}).then(startPage);
+startPage();
+Promise.race([scanFolders(),new Promise(r=>setTimeout(r,12000))]).catch(()=>{}).then(()=>{SCAN_DONE=true;window.__fillReviews();});
 </script>
 </body>
 </html>
