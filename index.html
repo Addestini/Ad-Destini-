@@ -498,6 +498,19 @@ footer{border-top:1px solid var(--line);padding:40px 0 0;background:#080808}
 .lb .x{top:20px;right:20px}.lb .pv{left:20px}.lb .nx{right:20px}
 .lb .ct{position:absolute;bottom:22px;font-size:.8rem;color:var(--muted)}
 
+/* full-screen video viewer (video feedback) */
+#vv{position:fixed;inset:0;z-index:1300;background:#000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s;touch-action:pan-y}
+#vv.open{opacity:1;pointer-events:all}
+#vv video{width:100%;height:100%;object-fit:contain;background:#000}
+#vv .vv-btn{position:absolute;z-index:2;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(30,30,32,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font-size:1.25rem;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s,transform .2s}
+#vv .vv-btn:hover{background:var(--or);color:#111}
+#vv .vv-btn:active{transform:scale(.92)}
+#vv .vv-x{top:calc(16px + env(safe-area-inset-top));left:16px}
+#vv .vv-pv,#vv .vv-nx{top:50%;margin-top:-24px;font-size:1.7rem}
+#vv .vv-pv{left:12px}#vv .vv-nx{right:12px}
+#vv .vv-ct{position:absolute;z-index:2;top:calc(28px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:.8rem;font-weight:600;color:#fff;background:rgba(30,30,32,.55);padding:5px 12px;border-radius:99px}
+@media(min-width:861px){#vv .vv-pv{left:28px}#vv .vv-nx{right:28px}#vv .vv-btn{width:56px;height:56px}#vv .vv-pv,#vv .vv-nx{margin-top:-28px}}
+
 /* modal */
 .modal{position:fixed;inset:0;z-index:1100;background:rgba(0,0,0,.78);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .3s}
 .modal.open{opacity:1;pointer-events:all}
@@ -1102,6 +1115,15 @@ main,footer,#allPage{position:relative;z-index:2}
   <span class="ct" id="lbCt"></span>
 </div>
 
+<!-- full-screen video viewer -->
+<div id="vv" role="dialog" aria-label="Video feedback" aria-hidden="true">
+  <button class="vv-btn vv-x" aria-label="Close">✕</button>
+  <span class="vv-ct" id="vvCt"></span>
+  <button class="vv-btn vv-pv" aria-label="Previous video">‹</button>
+  <video id="vvVid" controls playsinline controlslist="nodownload nofullscreen noremoteplayback noplaybackrate" disablepictureinpicture disableremoteplayback oncontextmenu="return false"></video>
+  <button class="vv-btn vv-nx" aria-label="Next video">›</button>
+</div>
+
 <svg width="0" height="0" style="position:absolute"><symbol id="wa" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></symbol></svg>
 
 <script>
@@ -1289,8 +1311,8 @@ const TYPES={
         <button class="st-snd" aria-label="Play music"><span class="st-ico">🎵</span><span class="st-lbl">Tap to play</span></button></div>`
       :`<div class="shot" data-lb="screenshots:${(arr||SCREENSHOTS).slice(0,i).filter(x=>!isVid(x)).length}"><img src="${esc(srcOf(src))}" alt="Client screenshot review ${i+1}" loading="lazy" onerror="this.outerHTML='<div class=ph>🖼️<br>Add ${esc(decodeURI(srcOf(src)))}</div>'"><span class="zoom">🔍</span></div>`},
   videos:{data:VIDEOS,grid:'vid-grid',word:'videos',ico:'🎥',name:'Video Feedback',label:'Video Feedback',title:'Every <em>Video Feedback</em>',sub:'Real affiliates on camera, talking about their results.',hubSub:'Affiliates talking on camera',
-    html:v=>v.id?`<div class="vid"><div class="yt" data-yt="${esc(v.id)}"></div><div class="cap">▶ ${esc(v.caption)}</div></div>`
-      :v.src?`<div class="vtile" data-vfile="${esc(v.src)}">
+    html:(v,i)=>v.id?`<div class="vid"><div class="yt" data-yt="${esc(v.id)}"></div><div class="cap">▶ ${esc(v.caption)}</div></div>`
+      :v.src?`<div class="vtile" data-vfile="${esc(v.src)}" data-vv="${i}" style="cursor:pointer">
       <video preload="metadata" playsinline src="${esc(v.src)}#t=0.1"></video>
       <div class="vt-ov">
         <button class="a-play" aria-label="Play">${PLAY}</button>
@@ -1339,6 +1361,29 @@ function initImgStory(card){
   });
 }
 
+/* ---- full-screen video viewer: close button, prev/next arrows, swipe, no download ---- */
+const vv=$('#vv'),vvVid=$('#vvVid');let vvI=0,vvOpenNow=false;
+const vvList=()=>VIDEOS.map((x,i)=>x.src?i:-1).filter(i=>i>=0);
+function vvShow(i){const L=vvList();if(!L.length)return;let k=L.indexOf(i);if(k<0)k=0;vvI=L[k];
+  vvVid.src=VIDEOS[vvI].src;vvVid.currentTime=0;vvVid.play().catch(()=>{});
+  $('#vvCt').textContent=`${k+1} / ${L.length}`;
+  const one=L.length<2;$('#vv .vv-pv').hidden=one;$('#vv .vv-nx').hidden=one;}
+function vvStep(d){const L=vvList();const k=L.indexOf(vvI);vvShow(L[(k+d+L.length)%L.length]);}
+function vvOpen(i){stopAll();vvShow(i);vv.classList.add('open');vv.setAttribute('aria-hidden','false');vvOpenNow=true;
+  document.body.style.overflow='hidden';history.pushState({vv:1},'',location.href);}
+function vvClose(fromBack){if(!vvOpenNow)return;vvOpenNow=false;vvVid.pause();vvVid.removeAttribute('src');vvVid.load();
+  vv.classList.remove('open');vv.setAttribute('aria-hidden','true');document.body.style.overflow='';
+  if(!fromBack&&history.state&&history.state.vv)history.back();}
+$('#vv .vv-x').onclick=()=>vvClose(false);
+$('#vv .vv-pv').onclick=e=>{e.stopPropagation();vvStep(-1);};
+$('#vv .vv-nx').onclick=e=>{e.stopPropagation();vvStep(1);};
+addEventListener('popstate',()=>{if(vvOpenNow)vvClose(true);});
+document.addEventListener('keydown',e=>{if(!vvOpenNow)return;if(e.key==='Escape')vvClose(false);if(e.key==='ArrowLeft')vvStep(-1);if(e.key==='ArrowRight')vvStep(1);});
+{let sx=0,sy=0,ok=false;
+ vv.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;ok=t.clientY<innerHeight-110;},{passive:true});
+ vv.addEventListener('touchend',e=>{if(!ok)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+   if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)vvStep(dx<0?1:-1);},{passive:true});}
+
 /* ---- shared widgets ---- */
 let currentStop=null;
 function initWidgets(root){
@@ -1347,7 +1392,12 @@ function initWidgets(root){
     el.innerHTML=`<img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="Video review" loading="lazy"><div class="play"><span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></div>`;
     el.onclick=()=>{el.innerHTML=`<iframe src="https://www.youtube.com/embed/${id}?autoplay=1&rel=0" allow="autoplay;encrypted-media;picture-in-picture" allowfullscreen title="Video review"></iframe>`;el.onclick=null;};
   });
-  $$('[data-vfile]',root).forEach(card=>{
+  $$('[data-vv]',root).forEach(card=>{
+    const v=card.querySelector('video');
+    v.addEventListener('error',()=>card.classList.add('missing'));
+    card.onclick=()=>vvOpen(+card.dataset.vv);
+  });
+  $$('[data-vfile]:not([data-vv])',root).forEach(card=>{
     const v=card.querySelector('video'),btn=card.querySelector('.a-play');
     const stop=()=>{v.pause();};
     v.addEventListener('play',()=>{if(currentStop&&currentStop!==stop)currentStop();currentStop=stop;card.classList.add('playing');v.controls=true;$$('[data-story].sound').forEach(c=>setStorySound(c,false));});
