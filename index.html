@@ -217,7 +217,8 @@ nav.scrolled{background:rgba(6,6,6,.88);backdrop-filter:blur(20px);border-bottom
 .tm-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;transition:transform 1s cubic-bezier(.22,1,.36,1)}
 .tm:hover .tm-ph img{transform:scale(1.05)}
 .tm-ph .ph{position:absolute;inset:0;background:transparent}
-.tm-ph::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(0,0,0,.9))}
+.tm-ph::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.5),transparent 20%,transparent 45%,rgba(0,0,0,.9))}
+.tm-brand span{background:rgba(0,0,0,.55)!important;backdrop-filter:blur(6px)}
 .tm-brand{position:absolute;top:18px;left:20px;right:20px;z-index:2;display:flex;justify-content:space-between;align-items:center}
 .tm-brand b{font-family:var(--display);font-size:.95rem;color:#fff}.tm-brand b i{color:var(--or);font-style:normal}
 .tm-brand span{font-size:.62rem;font-weight:800;letter-spacing:.14em;color:var(--or2);border:1px solid rgba(255,196,0,.4);background:rgba(255,196,0,.1);padding:4px 10px;border-radius:99px}
@@ -550,6 +551,31 @@ footer{border-top:1px solid var(--line);padding:40px 0 0;background:#080808}
 /* story cards: only the sound button turns sound on, the rest of the card opens full screen */
 .story .st-snd{pointer-events:auto;cursor:pointer}
 
+/* hero stats: count up, shine across the digits, glowing underline */
+.hero-stats div{position:relative;display:flex;flex-direction:column;align-items:center}
+.hero-stats b{background:linear-gradient(100deg,#fff 0%,#fff 38%,#FFD43B 48%,#FFF3C4 52%,#fff 62%,#fff 100%);background-size:260% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums;animation:statShine 4.5s ease-in-out infinite}
+.hero-stats div:nth-child(2) b{animation-delay:.5s}.hero-stats div:nth-child(3) b{animation-delay:1s}
+@keyframes statShine{0%,35%{background-position:100% 0}75%,100%{background-position:0 0}}
+.hero-stats div::after{content:'';display:block;height:2px;width:0;margin-top:8px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--or),transparent);box-shadow:0 0 10px rgba(255,196,0,.7);transition:width 1.2s cubic-bezier(.22,1,.36,1)}
+.hero-stats.in div::after{width:70%;animation:lineGlow 2.4s ease-in-out 1.3s infinite}
+.hero-stats.in div:nth-child(2)::after{transition-delay:.15s;animation-delay:1.7s}.hero-stats.in div:nth-child(3)::after{transition-delay:.3s;animation-delay:2.1s}
+@keyframes lineGlow{50%{opacity:.35;width:40%}}
+/* numbers band: light runs around the border, each box lights up in turn */
+.num-band.about-nums{isolation:isolate;border-color:rgba(255,196,0,.18)}
+.num-band.about-nums::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--ang,0deg),transparent 0 65%,var(--or) 80%,#FFF3C4 86%,var(--or) 92%,transparent 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:angSpin 6s linear infinite;pointer-events:none;z-index:3}
+.about-nums .num{position:relative}
+.about-nums .num::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(255,196,0,.22),transparent 65%);opacity:0;animation:cellGlow 6s ease-in-out infinite;pointer-events:none;z-index:-1}
+.about-nums .num>*{position:relative}
+.about-nums .num b{animation:cellLift 6s ease-in-out infinite}
+.about-nums .num:nth-child(2)::before,.about-nums .num:nth-child(2) b{animation-delay:1.5s}
+.about-nums .num:nth-child(3)::before,.about-nums .num:nth-child(3) b{animation-delay:3s}
+.about-nums .num:nth-child(4)::before,.about-nums .num:nth-child(4) b{animation-delay:4.5s}
+@keyframes cellGlow{0%,30%,100%{opacity:0}12%{opacity:1}}
+@keyframes cellLift{0%,30%,100%{transform:none}12%{transform:scale(1.07)}}
+.about-nums .num span{transition:color .4s}
+.num b .counter{letter-spacing:-.03em;text-transform:none;font-weight:800;color:transparent}
+@media(prefers-reduced-motion:reduce){.hero-stats b,.num-band.about-nums::before,.about-nums .num::before,.about-nums .num b{animation:none}}
+
 /* modal */
 .modal{position:fixed;inset:0;z-index:1100;background:rgba(0,0,0,.78);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .3s}
 .modal.open{opacity:1;pointer-events:all}
@@ -751,6 +777,15 @@ main,footer,#allPage{position:relative;z-index:2}
 .sec-head .label,.sec-head-row .label{box-shadow:0 0 0 0 rgba(255,196,0,0);transition:box-shadow .6s,letter-spacing .9s cubic-bezier(.22,1,.36,1)}
 .reveal.in .label{box-shadow:0 0 24px -4px rgba(255,196,0,.45)}
 @media(max-width:380px){.tm-ph{min-height:205px!important}.tm-body p{font-size:.84rem}}
+/* team on phones: full photo like on laptop (tall portrait frame), name only on the photo */
+@media(max-width:760px){
+  .tm-ph{min-height:0!important;aspect-ratio:4/5}
+  .tm-ph img{object-position:center top}
+  .tm-body .tm-no,.tm-body .tm-role,.tm-body h3{display:none}
+  .tm-body{padding:20px 20px 22px;gap:12px}
+  .tm-over small{display:block;font-size:.58rem;margin-top:8px}
+}
+@media(max-width:760px) and (max-height:760px){.tm-ph{aspect-ratio:1/1}}
 @media(prefers-reduced-motion:reduce){.faq-list .fq{opacity:1;transform:none}.f-mark{background-size:100% 100%}}
 
 /* yellow theme: dark text on yellow fills */
@@ -971,9 +1006,6 @@ main,footer,#allPage{position:relative;z-index:2}
           <img src="images/Osama-Professional.jpg" alt="Osama Irshad, founder of Ad Destini" onerror="this.parentElement.insertAdjacentHTML('afterbegin','<div class=ph>Add images/Osama-Professional.jpg</div>');this.remove()">
           <div class="ab-cap"><b>Osama Irshad</b><span>Founder, Ad Destini</span></div>
         </div>
-        <div class="float-chip fc1"><div class="i">🎯</div><div><b>1k+</b><small>affiliates served</small></div></div>
-        <div class="float-chip fc2"><div class="i">📈</div><div><b>₹1.5 Cr+</b><small>ad spend managed</small></div></div>
-        <div class="float-chip fc3"><div class="i">🏆</div><div><b>4+ Years</b><small>Meta Ads experience</small></div></div>
       </div>
       <div class="ab-content reveal d2">
         <span class="label">Our Story</span>
@@ -1710,6 +1742,13 @@ const cio=new IntersectionObserver(es=>es.forEach(e=>{
   requestAnimationFrame(tick);
 }),{threshold:.5});
 $$('.counter').forEach(c=>cio.observe(c));
+
+/* ---- hero stats count up ---- */
+{const hs=$('.hero-stats');if(hs&&!reduce){const items=$$('b',hs).map(b=>{const m=b.textContent.match(/^(\D*)([\d.]+)(.*)$/);return m?{b,pre:m[1],to:+m[2],dec:m[2].includes('.')?1:0,suf:m[3],txt:b.textContent}:null;}).filter(Boolean);
+  items.forEach(x=>x.b.textContent=x.pre+(0).toFixed(x.dec)+x.suf);
+  const o=new IntersectionObserver(es=>{if(!es[0].isIntersecting)return;o.disconnect();const t0=performance.now();
+    const tk=t=>{const p=Math.min((t-t0)/1600,1),e=1-Math.pow(1-p,3);items.forEach(x=>x.b.textContent=p<1?(/^k/i.test(x.suf)?x.pre+Math.floor(x.to*1000*e)+x.suf.slice(1):x.pre+(x.to*e).toFixed(x.dec)+x.suf):x.txt);if(p<1)requestAnimationFrame(tk);};
+    requestAnimationFrame(tk);},{threshold:.5});o.observe(hs);}}
 
 window.__fillReviews=()=>{
   renderPreviews();
